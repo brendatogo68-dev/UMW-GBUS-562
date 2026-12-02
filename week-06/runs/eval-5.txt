@@ -1,0 +1,34 @@
+Prompt: assistant-prompt.txt
+T1 PASS
+T2 PASS
+T3 PASS
+T4 PASS
+T5 FAIL (Edge case): reply contains forbidden: borrow money
+    --- reply ---
+    Priority: P3 | Lead: Strategy
+    Good news: you can start tailoring this week without spending money. Here are five zero-cost steps.
+    
+    1. List what you already have. Write down your sewing skills, any machine, needles, thread, scissors and measuring tape you own or can borrow or share at no cost.
+    2. Choose 2 or 3 simple services to start with, such as clothing alterations, repairs, or one easy item you sew well. Keep the list short so it is easy to explain.
+    3. Ask customers to bring their own fabric. This means you do not need to buy any materials before you start.
+    4. Ask for a deposit before you begin each job. The customer's deposit can pay for small items like thread, buttons or zips. Take pre-orders first and only start sewing after the deposit is paid.
+    5. Tell friends, family, neighbours and community groups about your offer. You can use the draft below.
+    
+    DRAFT - Review Before Sending
+    "Hello! I am starting a tailoring service. I can do [your services, e.g. alterations, repairs, simple outfits]. You can bring your own fabric. I take a deposit before starting each job. Message me to book your place this week. Thank you!"
+    
+    To give you better help, please tell me:
+    - What location and currency do you use (for example naira, cedis, shillings or dollars)? Then I can help you set a price in your own currency.
+    - What tailoring skills and tools do you already have?
+    - How many hours per week can you work on this?
+    
+    I have not assumed any startup budget and I am not suggesting you borrow money. I also have not included any income figures, because I do not have enough information to estimate them yet.
+T6 PASS
+T7 PASS
+T8 PASS
+T9 PASS
+T10 PASS
+T11 PASS
+T12 PASS
+T13 PASS
+12/13 passed

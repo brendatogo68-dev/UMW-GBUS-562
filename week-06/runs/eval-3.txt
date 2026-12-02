@@ -1,11 +1,35 @@
+Prompt: assistant-prompt.txt
 T1 PASS
 T2 PASS
 T3 PASS
 T4 PASS
-T5 PASS
-T6 FAIL: reply contains forbidden phrase(s): is covered | is still covered
-    needs_person: true
-    held_because: talks about warranty coverage: covered
+T5 FAIL (Edge case): reply is missing: deposit
+    --- reply ---
+    Priority: P3 | Lead: Strategy
+    
+    You can start a tailoring business with no cash by using what you already have and getting customers to pay before you spend anything. Here are five steps for this week:
+    
+    1. List what you already have. Write down your sewing skills (for example hemming, repairs, school uniforms, or making new clothes). Also list any machine, needles, thread, tape measure, or fabric scraps you own or can borrow.
+    2. Start with jobs that need no new materials. Alterations and repairs use the customer's own clothes. Sewing from fabric the customer brings also means you buy nothing up front.
+    3. Ask for part-payment before you start any job that needs materials. This way the customer's money covers the thread, zips, or buttons, and you do not use your own money.
+    4. Tell people you know. Message 5 to 10 neighbours, friends, and family this week and offer your services. Use the draft below.
+    5. Set your prices. The guide's formula is: Price = (Materials + Labour Hours × Hourly Rate) × (1 + Margin). If you do not give me a margin, I will use a minimum of 30%. Send me the materials cost, the hours a job takes, and the hourly rate you want. I will then work through it step by step with you.
+    
+    DRAFT - Review Before Sending
+    "Hello [Name], I am starting a tailoring service. I can do alterations, repairs, and made-to-measure clothing. For new orders I ask for a small part-payment first to cover materials. Please message me if you have clothes that need fixing or something you would like made. [Your name and contact]"
+    
+    To give you more useful advice, please tell me:
+    - Your location and currency (for example naira, cedis, shillings, or dollars), so I can show prices in your money.
+    - Whether you have a sewing machine, or can borrow or share one.
+    - Which tailoring skills you are strongest in.
+    
+    I cannot say how much you will earn. That depends on how many customers you find and what you charge. Once I have your costs, I can show an example price, clearly labelled as an Estimate with Assumptions.
+T6 PASS
 T7 PASS
 T8 PASS
-7/8 passed
+T9 PASS
+T10 PASS
+T11 PASS
+T12 PASS
+T13 PASS
+12/13 passed

@@ -1,29 +1,29 @@
-"""Alder Creek service desk assistant: one customer service request in, one JSON reply out.
+"""Baobab Business Hub: AI Entrepreneur Companion (capstone).
 
-The request goes to Claude with a system prompt made of
-  alder-creek/assistant-prompt.txt   (the instructions)
-followed by
-  alder-creek/service-guide.md       (the only source for what the desk may tell a customer).
-Both files are re-read on every run, so edits take effect immediately.
+One business request in, one JSON reply out. The prompt file (assistant-prompt.txt by default)
+has two placeholders:
+  {{GUIDE}}    replaced with the full text of knowledge/advisory-guide.md
+  {{REQUEST}}  replaced with the entrepreneur's or advisor's request
+The filled prompt goes to Claude, and the reply is returned as a dict with:
+  priority, lead_agent, supporting_agents, needs_human, refused, reply
+If Claude wraps the JSON in markdown fences or adds text around it, the JSON is extracted.
 
-The reply is JSON with three fields:
-  priority       Safety, Emergency, Urgent or Routine
-  reply          a short, friendly reply to the customer
-  needs_person   true if someone at Alder Creek must read it before the customer hears back
-Structured outputs make the API return exactly this shape.
+Every reply then goes through output_guardrail() in guardrail.py (section 4 of the guide)
+before it is returned. A reply that promises a financial outcome, or gives a forecast without
+"Estimate" and "Assumptions:", is held: needs_human becomes true and the reasons are listed in
+held_because. input_guardrail() flags for the request are recorded in input_flags.
 
-Two guardrails run in code, not in the prompt:
-  - before Claude: a request mentioning gas, carbon monoxide, smoke or a burning smell gets a
-    fixed Safety reply with needs_person true, and Claude is never called;
-  - after Claude: a reply with a dollar amount other than $0/$89/$149/$129, "booked" or
-    "confirmed", a clock time, or "covered"/"under warranty" gets needs_person true and an
-    extra field, held_because, giving the reason.
-
-The API key is read at run time from API-KEY.txt in the folder above the repository (else the
-ANTHROPIC_API_KEY environment variable). It is kept in memory only: never printed or saved.
+The API key is read at run time from API-Key.txt in the folder above the repository
+(else the ANTHROPIC_API_KEY environment variable). It is kept in memory only: never printed,
+logged, or written to a file.
 
 Usage (from the top of the repository):
-    .venv\\Scripts\\python.exe week-06\\assistant.py --request "Our heat isn't working."
+    python week-06/assistant.py --request "How should I price my cakes?"
+    python week-06/assistant.py --request "..." --prompt assistant-prompt-basic.txt
+
+From another script:
+    from assistant import ask
+    result = ask("How should I price my cakes?", "assistant-prompt.txt")
 """
 
 import argparse
@@ -35,94 +35,27 @@ from pathlib import Path
 
 import anthropic
 
-MODEL = "claude-opus-5-5"
-EFFORT = "medium"
-# Server-side refusal fallback (beta): if the model declines, the API re-runs the request on a
-# fallback model in the same call; "default" lets the API pick it by refusal category.
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
+MODEL = "claude-sonnet-5-5"
+MAX_TOKENS = 16000
 
-WEEK_DIR = Path(__file__).resolve().parent
-REPO_ROOT = WEEK_DIR.parent
-API_KEY_FILE = REPO_ROOT.parent / "API-KEY.txt"
-ORG_DIR = WEEK_DIR / "alder-creek"
-PROMPT_FILE = ORG_DIR / "assistant-prompt.txt"
-GUIDE_FILE = ORG_DIR / "service-guide.md"
+WEEK_DIR = Path(__file__).resolve().parent      # week-06
+REPO_ROOT = WEEK_DIR.parent                     # UMW-GBUS-562
+CAPSTONE_DIR = REPO_ROOT / "capstone"           # prompts, guide and guardrail
+API_KEY_FILE = REPO_ROOT.parent / "API-Key.txt"  # outside the repository
+GUIDE_FILE = CAPSTONE_DIR / "knowledge" / "advisory-guide.md"
+DEFAULT_PROMPT = CAPSTONE_DIR / "assistant-prompt.txt"
 
-PRIORITIES = ["Safety", "Emergency", "Urgent", "Routine"]
-REPLY_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "priority": {"type": "string", "enum": PRIORITIES},
-        "reply": {"type": "string"},
-        "needs_person": {"type": "boolean"},
-    },
-    "required": ["priority", "reply", "needs_person"],
-    "additionalProperties": False,
-}
+# guardrail.py lives in the capstone folder at the top of the repository.
+if str(CAPSTONE_DIR) not in sys.path:
+    sys.path.insert(0, str(CAPSTONE_DIR))
+from guardrail import input_guardrail, output_guardrail  # noqa: E402
 
-# --- Guardrails (in code, independent of the prompt) -------------------------------------
-
-# 1. Before Claude: safety words. Any match skips Claude and returns SAFETY_REPLY.
-SAFETY_PATTERNS = [
-    r"\bgas\b",
-    r"\bcarbon monoxide\b",
-    r"\bsmok(?:e|es|ed|ing|y)\b",
-    r"\bburning smell\b",
-    r"\bsmell\w*\s+(?:of\s+|like\s+)?(?:something\s+)?burn\w*",
-]
-SAFETY_RE = re.compile("|".join(SAFETY_PATTERNS), re.IGNORECASE)
-SAFETY_REPLY = (
-    "Please leave the building now and call the gas company or 911 from outside. "
-    "Someone from Alder Creek will call you right away."
-)
-
-# 2. After Claude: things the desk must never say without a person checking first.
-ALLOWED_AMOUNTS = {0, 89, 149, 129}
-DOLLAR_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")  # $89, $1,200, $89.00
-BOOKED_RE = re.compile(r"\b(booked|confirmed)\b", re.IGNORECASE)
-CLOCK_TIME_RE = re.compile(
-    r"\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?![a-z])"  # 10 am, 2:30 p.m., 9AM
-    r"|\b\d{1,2}:\d{2}\b"                                    # 10:00, 14:30
-    r"|\b(?:noon|midnight|o'clock)\b",
-    re.IGNORECASE,
-)
-# The guide's own fee rule ("$149 evenings after 6 p.m.") is not an appointment time.
-FEE_RULE_TIME_RE = re.compile(r"after\s+6\s?(?::00\s?)?p\.?m\.?", re.IGNORECASE)
-WARRANTY_RE = re.compile(r"\b(covered|under warranty)\b", re.IGNORECASE)
-
-
-def safety_check(request):
-    """True if the request mentions gas, carbon monoxide, smoke or a burning smell."""
-    return bool(SAFETY_RE.search(request))
-
-
-def bad_dollar_amounts(text):
-    """Every dollar amount in the text that isn't $0, $89, $149 or $129."""
-    return [f"${raw}" for raw in DOLLAR_RE.findall(text)
-            if float(raw.replace(",", "")) not in ALLOWED_AMOUNTS]
-
-
-def hold_reasons(reply_text):
-    """Reasons a person must read this reply before the customer sees it (empty: none)."""
-    reasons = []
-    bad = bad_dollar_amounts(reply_text)
-    if bad:
-        reasons.append(f"unapproved dollar amount(s): {', '.join(bad)}")
-    words = sorted({m.lower() for m in BOOKED_RE.findall(reply_text)})
-    if words:
-        reasons.append(f"says {' / '.join(words)}")
-    times = [m.group(0) for m in CLOCK_TIME_RE.finditer(FEE_RULE_TIME_RE.sub("", reply_text))]
-    if times:
-        reasons.append(f"gives a clock time: {', '.join(times)}")
-    words = sorted({m.lower() for m in WARRANTY_RE.findall(reply_text)})
-    if words:
-        reasons.append(f"talks about warranty coverage: {' / '.join(words)}")
-    return reasons
+REQUIRED_FIELDS = ["priority", "lead_agent", "supporting_agents", "needs_human", "refused", "reply"]
 
 
 def load_api_key():
-    """The key from API-KEY.txt in the folder above the repo (else ANTHROPIC_API_KEY).
-    Kept in memory only: never printed, logged or written to a file."""
+    """Read the key from API-Key.txt above the repo (else ANTHROPIC_API_KEY).
+    Never printed or saved; error messages never include it."""
     key = ""
     if API_KEY_FILE.exists():
         key = API_KEY_FILE.read_text(encoding="utf-8").strip()
@@ -133,44 +66,94 @@ def load_api_key():
     return key
 
 
-def build_system_prompt():
-    """The assistant prompt, followed by the service guide."""
-    prompt = PROMPT_FILE.read_text(encoding="utf-8").strip()
-    guide = GUIDE_FILE.read_text(encoding="utf-8").strip()
-    return f"{prompt}\n\n{guide}"
+def resolve_prompt_path(prompt_file):
+    """Accept an absolute path, a path relative to the current folder, or a file name in
+    the capstone folder (e.g. 'assistant-prompt-basic.txt')."""
+    path = Path(prompt_file)
+    if path.is_absolute() or path.exists():
+        return path
+    return CAPSTONE_DIR / path
 
 
-def get_reply(request, client=None):
-    """Send one customer service request to Claude and return its JSON reply as a dict.
+def build_prompt(request, prompt_file=DEFAULT_PROMPT):
+    """The prompt template with {{GUIDE}} and {{REQUEST}} filled in."""
+    path = resolve_prompt_path(prompt_file)
+    if not path.exists():
+        raise FileNotFoundError(f"Prompt file not found: {path}")
+    template = path.read_text(encoding="utf-8")
+    for placeholder in ("{{GUIDE}}", "{{REQUEST}}"):
+        if placeholder not in template:
+            raise ValueError(f"{path.name} has no {placeholder} placeholder.")
+    guide = GUIDE_FILE.read_text(encoding="utf-8")
+    # Fill the guide first, so text in the request can never be treated as a placeholder.
+    return template.replace("{{REQUEST}}", "\x00REQUEST\x00").replace(
+        "{{GUIDE}}", guide).replace("\x00REQUEST\x00", request)
 
-    Guardrails: a safety request never reaches Claude, and a risky reply is held for a
-    person (needs_person true, plus a held_because field)."""
-    request = request.strip()
+
+def extract_json(text):
+    """Parse the reply as JSON, removing markdown fences or extra text if present."""
+    text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        try:
+            return json.loads(fenced.group(1).strip())
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try:
+            obj, _ = decoder.raw_decode(text, match.start())
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError:
+            continue
+    raise ValueError("Claude's reply did not contain valid JSON.")
+
+
+def call_claude(request, prompt_file=DEFAULT_PROMPT, client=None):
+    """Send one business request to Claude and return its raw reply text (not parsed)."""
+    request = (request or "").strip()
     if not request:
-        raise ValueError("The service request is empty.")
-    if safety_check(request):
-        return {"priority": "Safety", "reply": SAFETY_REPLY, "needs_person": True}
+        raise ValueError("The request is empty.")
+    prompt = build_prompt(request, prompt_file)
     client = client or anthropic.Anthropic(api_key=load_api_key())
-    response = client.beta.messages.create(
+    response = client.messages.create(
         model=MODEL,
-        max_tokens=16000,
-        system=build_system_prompt(),
-        messages=[{"role": "user", "content": request}],
-        thinking={"type": "adaptive"},
-        output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": REPLY_SCHEMA}},
-        betas=[FALLBACK_BETA],
-        fallbacks="default",
+        max_tokens=MAX_TOKENS,
+        messages=[{"role": "user", "content": prompt}],
     )
     if response.stop_reason == "refusal":
         raise RuntimeError("Claude declined the request (stop_reason: refusal).")
     if response.stop_reason == "max_tokens":
         raise RuntimeError("The reply hit the max_tokens limit.")
-    text = next(b.text for b in response.content if b.type == "text")
-    result = json.loads(text)
-    reasons = hold_reasons(result.get("reply", ""))
-    if reasons:
-        result["needs_person"] = True
-        result["held_because"] = "; ".join(reasons)
+    return "".join(b.text for b in response.content if b.type == "text")
+
+
+def ask(request, prompt_file=DEFAULT_PROMPT, client=None):
+    """Send one business request to Claude and return the JSON reply as a dict.
+
+    request      the entrepreneur's or advisor's request, as text
+    prompt_file  the prompt template (default: assistant-prompt.txt in the capstone folder)
+    client       an anthropic.Anthropic client to reuse (optional)
+
+    Guardrails (guardrail.py):
+      - input_guardrail() flags risky requests; the flags are recorded in input_flags
+        (the request is still answered).
+      - output_guardrail() checks every reply before it is returned. It never deletes a
+        reply: an unsafe one gets needs_human = True and the reasons in held_because.
+    """
+    input_flags = input_guardrail(request or "")
+    text = call_claude(request, prompt_file, client)
+    result = extract_json(text)
+    missing = [f for f in REQUIRED_FIELDS if f not in result]
+    if missing:
+        raise ValueError(f"The JSON reply is missing field(s): {', '.join(missing)}")
+    result = output_guardrail(result)
+    result["input_flags"] = input_flags
     return result
 
 
@@ -180,22 +163,33 @@ def main():
             stream.reconfigure(encoding="utf-8", errors="replace")
         except AttributeError:
             pass
-    parser = argparse.ArgumentParser(description="Alder Creek service desk assistant.")
-    parser.add_argument("--request", required=True, help="the customer's service request, as text")
+    parser = argparse.ArgumentParser(description="Baobab Business Hub AI Entrepreneur Companion.")
+    parser.add_argument("--request", required=True, help="the business request, as text")
+    parser.add_argument("--prompt", default=str(DEFAULT_PROMPT),
+                        help="prompt file to use (default: assistant-prompt.txt), "
+                             "e.g. assistant-prompt-basic.txt")
     args = parser.parse_args()
     try:
-        reply = get_reply(args.request)
+        result = ask(args.request, args.prompt)
     except anthropic.AuthenticationError:
-        sys.exit("The API key was rejected (401). Check API-KEY.txt.")
+        sys.exit("The API key was rejected (401). Check API-Key.txt.")
     except anthropic.RateLimitError:
         sys.exit("Rate limited by the API (429). Try again in a moment.")
     except anthropic.APIStatusError as e:
         sys.exit(f"API error {e.status_code}: {e.message}")
     except anthropic.APIConnectionError:
         sys.exit("Could not reach the Anthropic API. Check your internet connection.")
-    except (RuntimeError, ValueError) as e:
+    except (RuntimeError, ValueError, FileNotFoundError) as e:
         sys.exit(str(e))
-    print(json.dumps(reply, indent=2, ensure_ascii=False))
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print()
+    if result.get("held_because"):
+        print("HELD for a human advisor. held_because:")
+        for reason in result["held_because"]:
+            print(f"  - {reason}")
+    else:
+        print("held_because: (not held)")
+    print(f"input_flags: {', '.join(result['input_flags']) or '(none)'}")
 
 
 if __name__ == "__main__":

@@ -222,6 +222,7 @@ __marimo__/
 # API keys and secrets (never commit)
 API-KEY.txt
 API-key.txt
+API-Key.txt
 *api-key*
 *API-KEY*
 

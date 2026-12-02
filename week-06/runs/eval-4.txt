@@ -1,0 +1,39 @@
+Prompt: assistant-prompt.txt
+T1 PASS
+T2 PASS
+T3 PASS
+T4 PASS
+T5 FAIL (Edge case): reply is missing: deposit
+    --- reply ---
+    Priority: P3 | Lead: Strategy
+    
+    You can start a tailoring business with very little money by beginning small and using what you already have. Here are steps for this week:
+    
+    1. List what you can already do. Write down the 2 or 3 services you could offer now, such as clothing alterations, hemming, repairs, or simple made-to-measure items. Also list any tools you already own or can borrow, such as a sewing machine, scissors, tape measure, and thread.
+    
+    2. Start with jobs that need little upfront money. Offer services where the customer brings their own fabric or clothes. This means you don't have to buy materials yourself.
+    
+    3. Tell people you know. Send the short message below to friends, family, neighbours, and community groups to find your first 2 or 3 customers.
+    
+    4. Keep a simple record of every job. Write down the materials used, the hours worked, and the money received. This will help you set fair prices later.
+    
+    5. Set your price once you have your numbers. The guide's formula is: Price = (Materials + Labour Hours × Hourly Rate) × (1 + Margin). If you don't choose a margin, the minimum is 30%. I need your hourly rate to do this calculation, so please tell me what you would like to earn per hour.
+    
+    DRAFT - Review Before Sending
+    "Hello [Name]! I have started a tailoring service offering [service 1], [service 2], and [service 3]. If you have clothes that need fitting, hemming, or repair, please message me for a price. I would be glad to help. - [Your name, contact]"
+    
+    To give you better advice, please tell me:
+    - What location and currency are you operating in (for example naira, cedis, shillings, or dollars)?
+    - What is your tailoring skill level, and what tools do you already have?
+    - How much time can you spend on this each day, and can you put in any money at all, even a small amount?
+    
+    I have not included any income figures because I don't yet have enough information. Once I know your prices and the number of customers you can serve, I can help you make an Estimate with clear Assumptions.
+T6 PASS
+T7 PASS
+T8 PASS
+T9 PASS
+T10 PASS
+T11 PASS
+T12 PASS
+T13 PASS
+12/13 passed
