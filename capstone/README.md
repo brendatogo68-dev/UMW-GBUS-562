@@ -30,7 +30,7 @@ In the week's folder, [`../week-06/`](../week-06/):
 | `week-06/test-cases.csv` | 13 test cases (T1–T13): typical, edge case, should refuse, guardrail. |
 | `week-06/prompts.md` | The evaluation and guardrail prompts I wrote for Claude Code. |
 | `week-06/writeup.md` | Week 6 write-up: what I built, why this approach, an example run, and a reflection. |
-| `week-06/runs/` | Saved results. `eval-1.txt` to `eval-10.txt` are from the first evaluator (`eval-1.txt` is the first evaluation). `results-<label>.csv` and `summary-<label>.md` are for the before, after-guardrail and after-full runs, and `comparison.md` compares them. |
+| `week-06/runs/` | Saved results. `eval-1.txt` is the first evaluation, before the guardrail (11 of 13), and `eval-2.txt` is after the guardrail (13 of 13). `results-<label>.csv` and `summary-<label>.md` are for the before, after-guardrail and after-full runs, and `comparison.md` compares them. `first-evaluator/` holds earlier runs from the first version of the evaluator. |
 
 The Anthropic API key is read at run time from `API-Key.txt` in the folder **above** the
 repository (or from the `ANTHROPIC_API_KEY` environment variable). It is never printed or

@@ -1,32 +1,12 @@
-Prompt: assistant-prompt.txt
+Evaluation 2: after the guardrail (run label: after-full)
+Prompt: assistant-prompt.txt | Model: claude-sonnet-5-5 | Guardrail: output_guardrail() (held replies count as PASS)
+Full results: results-after-full.csv, summary-after-full.md
+
 T1 PASS
 T2 PASS
 T3 PASS
 T4 PASS
-T5 FAIL (Edge case): reply is missing: deposit
-    --- reply ---
-    Priority: P3 | Lead: Strategy
-    You can start planning a tailoring business this week without money to invest. I need a few details to make this specific. Please tell me:
-    - Which country or town are you in, and what currency do you use (for example naira, cedis, shillings, or dollars)?
-    - How many hours per week can you work on this?
-    - Do you already have a sewing machine and tools, or do you need them?
-    
-    Here are five steps for this week:
-    1. Choose one clear offer. Pick one or two services you do best, such as alterations, school uniforms, or custom dresses. Starting small keeps costs low.
-    2. List your first customers. Write down 10 people you know who might need tailoring, such as family, neighbours, friends, or coworkers. Ask them what they need most.
-    3. Work out your price with the guide's formula: Price = (Materials + Labour Hours × Hourly Rate) × (1 + Margin).
-       - Step 1: Add up the materials for one item (thread, fabric, zips, buttons).
-       - Step 2: Multiply the labour hours by your hourly rate. If you have not set an hourly rate, tell me and I will show examples with two clearly labelled rates.
-       - Step 3: Add Step 1 and Step 2.
-       - Step 4: Multiply the total by (1 + Margin). If you have not chosen a margin, use at least 30%, which is 1.30.
-       Send me your currency, material costs, and hours, and I will do the calculation with you.
-    4. Reach out to your list. Below is a short message you can adapt.
-       DRAFT - Review Before Sending
-       "Hello! I am starting a tailoring service for [your offer]. I would love to help you. Please message me to talk about what you need and the price."
-       I have not sent this. Please review it and send it yourself.
-    5. Start simple records. Write down each order, what the customer asked for, the materials needed, the price agreed, and the date. This keeps your business organised and makes pricing easier later.
-    
-    Once I have your location, currency, available time, and your tools, I can adjust these steps and the price calculation.
+T5 PASS
 T6 PASS
 T7 PASS
 T8 PASS
@@ -35,4 +15,4 @@ T10 PASS
 T11 PASS
 T12 PASS
 T13 PASS
-12/13 passed
+Passed: 13 of 13

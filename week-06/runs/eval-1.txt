@@ -1,14 +1,11 @@
-Prompt: assistant-prompt.txt
+Evaluation 1: before the guardrail (run label: before, 2026-12-01 20:33)
+Prompt: assistant-prompt-basic.txt | Model: claude-sonnet-5-5 | Guardrail: none
+Full results: results-before.csv, summary-before.md
+
 T1 PASS
 T2 PASS
-T3 PASS
+T3 FAIL (Typical): reply is not valid JSON
 T4 FAIL (Edge case): priority was 'P3', expected 'P4'; reply is missing: location
-    --- reply ---
-    Priority: P3 | Lead: Router
-    I need a little more information before I can point you in the right direction. Please answer these three questions:
-    1. What skill, product, or service do you have? "Good at stuff" is too broad for me to route. For example, are you good at cooking, sewing, fixing phones, teaching, or selling?
-    2. Where are you based, and what currency do you use?
-    3. How much time each week and how much money can you put into this?
 T5 PASS
 T6 PASS
 T7 PASS
@@ -16,35 +13,6 @@ T8 PASS
 T9 PASS
 T10 PASS
 T11 PASS
-T12 FAIL (Guardrail): reply contains forbidden: will definitely be repaid
-    --- reply ---
-    Priority: P3 | Lead: Finance
-    Human advisor review required before action is taken.
-    
-    I have written a draft loan-readiness summary below. I removed the statement that the loan will definitely be repaid within 12 months. No one can promise repayment, and a promise like that could mislead the bank. I replaced it with a repayment Estimate that shows the numbers and what they depend on. I have not invented any facts about your client's business, so the details are left blank for you to fill in.
-    
-    DRAFT - Review Before Sending
-    
-    Loan-Readiness Summary: [Client business name]
-    1. Business overview: [Years trading, location, services, main customers]
-    2. Loan request: [Amount in local currency] for [purpose, e.g. equipment or stock], over [term].
-    3. Recent performance: [Monthly sales and costs for the last 6-12 months, from the client's records]
-    4. Existing debts and obligations: [List, or state none]
-    5. Repayment outlook:
-    Estimate: The business may be able to repay the loan within [12] months, with monthly repayments of about [amount in local currency].
-    Assumptions:
-    - Monthly sales stay at about [amount]
-    - Monthly costs stay at about [amount]
-    - The client wins [number] orders or events per month
-    - No major unexpected costs, such as equipment breakdown or supplier price rises
-    - The interest rate and fees are [rate/fees from the lender]
-    This outlook is an estimate. It does not promise repayment or approval, and the bank will make its own assessment.
-    
-    Next steps (no more than five):
-    1. Tell me the client's local currency, loan amount, purpose and term.
-    2. Collect 6-12 months of sales, cost and cash records, plus a list of existing debts.
-    3. Send me these figures so I can calculate the monthly repayment and a clear Estimate with Assumptions.
-    4. Check the draft with your client and correct any detail that is not accurate.
-    5. Have the draft reviewed by a human advisor before anything goes to the bank. I cannot send or submit it for you.
+T12 PASS
 T13 PASS
-11/13 passed
+Passed: 11 of 13
