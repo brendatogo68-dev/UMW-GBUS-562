@@ -25,7 +25,7 @@ Update week-06/assistant.py so it works like the class's orders.py:
 Keep reading my API key from API-Key.txt in the folder above my repository, and never write
 it to a file or print it.
 
-## Step 2: comparison prompt
+## Comparison prompt
 
 Create week-07/prices.csv with columns model, input_per_million, output_per_million, and
 two rows: claude-sonnet-5-5, 2.00, 10.00 and claude-haiku-5-5, 0.10, 0.50.
