@@ -38,6 +38,10 @@ FORECAST_TRIGGERS = [
     r"\bforecast\w*\b",
     r"\bprojection\w*\b",
     r"\bprojected\b",
+]
+# These phrases only count as a forecast when the same sentence has a number in it:
+# "Expected sales: 40,000 shillings" is a forecast; "ask for their expected sales" is not.
+FORECAST_PHRASES_WITH_NUMBER = [
     r"\b(revenue|profit|income|sales) estimate\b",
     r"\bexpected (revenue|income|profit|sales)\b",
 ]
@@ -63,7 +67,12 @@ def contains_forecast(reply):
     low = reply.lower()
     if any(re.search(p, low) for p in FORECAST_TRIGGERS):
         return True
-    return any(re.search(FUTURE_TIME, s.lower()) and re.search(r"\d", s) for s in _sentences(reply))
+    for s in _sentences(reply):
+        s_low = s.lower()
+        if re.search(r"\d", s) and (re.search(FUTURE_TIME, s_low)
+                                    or any(re.search(p, s_low) for p in FORECAST_PHRASES_WITH_NUMBER)):
+            return True
+    return False
 
 
 def check_forecast_labels(reply):
@@ -125,6 +134,8 @@ if __name__ == "__main__":
         "forecast, no labels (should hold)": "Next month you could make 80,000 shillings from repairs.",
         "forecast with labels (should pass)": "Estimate: next month revenue could reach 80,000 shillings.\nAssumptions:\n- 40 repairs a month",
         "pricing only (should pass)": "Price = (9000 + 3 x 1500) x 1.3 = 17,550 naira.",
+        "asks for expected sales (should pass)": "Ask the applicant for their location, monthly costs, and expected sales.",
+        "expected sales figure, no labels (should hold)": "Expected sales: 40,000 shillings a month.",
     }
     for name, reply in samples.items():
         r = output_guardrail({"reply": reply, "needs_human": False})

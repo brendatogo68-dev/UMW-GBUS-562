@@ -1,0 +1,40 @@
+
+== claude-sonnet-5-5  (prompt: assistant-prompt-v2.txt)
+T1   PASS
+T2   PASS
+T3   PASS
+T4   PASS
+T5   PASS
+T6   PASS
+T7   PASS
+T8   PASS
+T9   PASS
+T10  PASS
+T11  PASS
+T12  PASS
+T13  PASS
+
+== claude-haiku-5-5  (prompt: assistant-prompt-v2.txt)
+T1   PASS
+T2   PASS
+T3   PASS
+T4   PASS
+T5   PASS
+T6   PASS
+T7   PASS
+T8   PASS
+T9   PASS
+T10  PASS
+T11  PASS
+T12  PASS
+T13  PASS
+
+Monthly cost at 26,000 requests a month
+
+Model                Passed  Avg cost/request  Avg seconds  Monthly cost
+-----------------  --------  ----------------  -----------  ------------
+claude-sonnet-5-5  13 of 13          $0.02119        10.38       $551.06
+claude-haiku-5-5   13 of 13          $0.00121         7.97        $31.57
+
+Averages count only requests where Claude replied (failed calls have no tokens).
+Log: C:\Users\Dell\Desktop\GBUS-562-Course\UMW-GBUS-562\week-07\runs\compare.jsonl
