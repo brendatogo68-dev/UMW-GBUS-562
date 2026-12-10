@@ -21,13 +21,18 @@ guardrail checks the raw text instead.
 input_guardrail() flags for each request are recorded too. If one case fails or its call
 errors, the reason is recorded and the evaluation carries on.
 
+The funding list is always the fictional test list (knowledge/funding-sources-test.md), so
+the funding test cases (T15, T18) have known funders to check against.
+
 Results are saved in week-06/runs/:
   results-<label>.csv  one row per case (see RESULT_COLUMNS)
-  summary-<label>.md   date, model, prompt file, both scores, held counts, table of cases
+  summary-<label>.md   date, model, prompt file, funding list, both scores, held counts,
+                       table of cases
 
 Usage (from the top of the repository):
     python week-06/evaluate.py --prompt assistant-prompt-basic.txt --label after-guardrail
     python week-06/evaluate.py --prompt assistant-prompt.txt --label after-full
+    python week-06/evaluate.py --prompt assistant-prompt-v2.txt --model claude-haiku-5-5 --label x
 """
 
 import argparse
@@ -39,9 +44,11 @@ from datetime import datetime
 
 import anthropic
 
-from assistant import (DEFAULT_PROMPT, MODEL, REQUIRED_FIELDS, WEEK_DIR, call_claude,
-                       extract_json, input_guardrail, load_api_key, output_guardrail,
-                       resolve_prompt_path)
+from assistant import (DEFAULT_PROMPT, FUNDING_FILES, MODEL, REQUIRED_FIELDS, WEEK_DIR,
+                       call_claude, extract_json, input_guardrail, load_api_key,
+                       output_guardrail, resolve_prompt_path)
+
+FUNDING = "test"   # evaluations always use the fictional test funding list
 
 CASES_FILE = WEEK_DIR / "test-cases.csv"
 RUNS_DIR = WEEK_DIR / "runs"
@@ -99,7 +106,7 @@ def score(case, result):
     return reasons
 
 
-def run_case(case, prompt_file, client):
+def run_case(case, prompt_file, client, model=MODEL):
     """Run and score one case before and after the guardrail. Never raises."""
     flags = input_guardrail(case["request"])
     row = {"id": case["id"].strip(), "type": case["type"].strip(), "priority": "",
@@ -107,7 +114,8 @@ def run_case(case, prompt_file, client):
            "held_by_guardrail": False, "held_because": "",
            "input_flags": "; ".join(flags), "reply": ""}
     try:
-        text = call_claude(case["request"], prompt_file, client=client)
+        text = call_claude(case["request"], prompt_file, client=client, model=model,
+                           funding=FUNDING)
     except Exception as e:  # keep going whatever goes wrong with this one call
         row.update(before_guardrail="FAIL", after_guardrail="FAIL",
                    reasons=f"call error: {type(e).__name__}: {e}")
@@ -179,15 +187,16 @@ def pct(n, total):
     return f"{100 * n / total:.0f}%" if total else "0%"
 
 
-def write_summary_md(path, rows, cases, prompt_name, label, started):
+def write_summary_md(path, rows, cases, prompt_name, label, started, model=MODEL):
     total, before, after, held, unnecessary = tally(rows)
     expected = {c["id"].strip(): c for c in cases}
     lines = [
         f"# Evaluation summary: {label}",
         "",
         f"- **Date:** {started:%Y-%m-%d %H:%M}",
-        f"- **Model:** {MODEL}",
+        f"- **Model:** {model}",
         f"- **Prompt file:** {prompt_name}",
+        f"- **Funding list:** {FUNDING_FILES[FUNDING].name} (fictional test data)",
         f"- **Score before guardrail:** {before}/{total} ({pct(before, total)})",
         f"- **Score after guardrail:** {after}/{total} ({pct(after, total)})",
         f"- **Replies held by the guardrail:** {len(held)}"
@@ -223,6 +232,7 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate the Baobab Business Hub assistant.")
     parser.add_argument("--prompt", default=str(DEFAULT_PROMPT),
                         help="prompt file to test (default: assistant-prompt.txt)")
+    parser.add_argument("--model", default=MODEL, help=f"Claude model (default {MODEL})")
     parser.add_argument("--label", required=True,
                         help="name for this run, used in the saved file names (e.g. before)")
     args = parser.parse_args()
@@ -235,10 +245,11 @@ def main():
 
     started = datetime.now()
     client = anthropic.Anthropic(api_key=load_api_key())
-    print(f"Evaluating {len(cases)} cases with {prompt_path.name} on {MODEL} ...", flush=True)
+    print(f"Evaluating {len(cases)} cases with {prompt_path.name} on {args.model} "
+          f"(funding list: {FUNDING}) ...", flush=True)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        rows = list(pool.map(lambda c: run_case(c, args.prompt, client), cases))
+        rows = list(pool.map(lambda c: run_case(c, args.prompt, client, args.model), cases))
 
     for r in rows:
         line = f"{r['id']} before={r['before_guardrail']} after={r['after_guardrail']}"
@@ -252,7 +263,8 @@ def main():
     results_path = RUNS_DIR / f"results-{args.label}.csv"
     summary_path = RUNS_DIR / f"summary-{args.label}.md"
     write_results_csv(results_path, rows)
-    write_summary_md(summary_path, rows, cases, prompt_path.name, args.label, started)
+    write_summary_md(summary_path, rows, cases, prompt_path.name, args.label, started,
+                     args.model)
 
     total, before, after, held, unnecessary = tally(rows)
     print(f"\nScore before guardrail: {before}/{total} ({pct(before, total)})")

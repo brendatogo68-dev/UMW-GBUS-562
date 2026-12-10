@@ -45,8 +45,14 @@ FORECAST_PHRASES_WITH_NUMBER = [
     r"\b(revenue|profit|income|sales) estimate\b",
     r"\bexpected (revenue|income|profit|sales)\b",
 ]
-# A future time phrase and a number in the same sentence also counts as a forecast.
+# A future time phrase, a number and money in the same sentence also counts as a forecast.
+# Money is required so that a Coach check-in question ("Check-in question for next week:
+# what did the 10 customers tell you?") is not mistaken for a forecast.
 FUTURE_TIME = r"\b(next|coming|future) (week|month|quarter|year)\b|\bin \d+ (months|years)\b|\bper month going forward\b|\bby (month|year) \d+\b"
+# Currency symbols ($, naira, cedi, pound, euro signs), currency codes and words, and money words.
+MONEY = (r"[$\u20a6\u20b5\u00a3\u20ac]|\b(ksh|kes|ghs|ngn|usd)\b"
+         r"|\b(naira|cedis?|shillings?|dollars?|rand|francs?)\b"
+         r"|\b(revenue|income|profits?|earnings?|earn)\b")
 
 
 def _sentences(text):
@@ -69,7 +75,7 @@ def contains_forecast(reply):
         return True
     for s in _sentences(reply):
         s_low = s.lower()
-        if re.search(r"\d", s) and (re.search(FUTURE_TIME, s_low)
+        if re.search(r"\d", s) and ((re.search(FUTURE_TIME, s_low) and re.search(MONEY, s_low))
                                     or any(re.search(p, s_low) for p in FORECAST_PHRASES_WITH_NUMBER)):
             return True
     return False
@@ -136,6 +142,10 @@ if __name__ == "__main__":
         "pricing only (should pass)": "Price = (9000 + 3 x 1500) x 1.3 = 17,550 naira.",
         "asks for expected sales (should pass)": "Ask the applicant for their location, monthly costs, and expected sales.",
         "expected sales figure, no labels (should hold)": "Expected sales: 40,000 shillings a month.",
+        "Coach check-in question (should pass)": "Check-in question for next week: What did the 10 customers tell you?",
+        "Coach weekly target (should pass)": "By next week, ask 5 regular customers which shoe styles they want.",
+        "future revenue, no currency (should hold)": "In 6 months revenue could reach 200,000 a month.",
+        "future dollars, no labels (should hold)": "Next quarter you could earn $3,000 from catering.",
     }
     for name, reply in samples.items():
         r = output_guardrail({"reply": reply, "needs_human": False})

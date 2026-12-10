@@ -53,6 +53,8 @@ if str(ASSISTANT_DIR) not in sys.path:
     sys.path.insert(0, str(ASSISTANT_DIR))
 from assistant import DEFAULT_PROMPT, load_api_key, run_request  # noqa: E402
 
+FUNDING = "test"   # comparisons always use the fictional test funding list
+
 
 def load_prices():
     """{model: (input $ per million tokens, output $ per million tokens)}"""
@@ -131,7 +133,8 @@ def run_case(client, model, case, prompt_file=DEFAULT_PROMPT):
         "result": "FAIL",
     }
     try:
-        run = run_request(case["request"], prompt_file, model=model, client=client)
+        run = run_request(case["request"], prompt_file, model=model, client=client,
+                          funding=FUNDING)
     except (anthropic.APIError, RuntimeError, ValueError, FileNotFoundError) as e:
         reason = f"call failed: {type(e).__name__}: {getattr(e, 'message', e)}"
         record["output"] = reason
