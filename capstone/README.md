@@ -180,9 +180,11 @@ In the week's folder, [`../week-06/`](../week-06/):
 | `week-06/writeup.md` | Week 6 write-up: what I built, why this approach, an example run, and a reflection. |
 | `week-06/runs/` | Saved results. `eval-1.txt` is the first evaluation, before the guardrail (11 of 13), and `eval-2.txt` is after the guardrail (13 of 13). `results-<label>.csv` and `summary-<label>.md` are for the before, after-guardrail and after-full runs, and `comparison.md` compares them. `first-evaluator/` holds earlier runs from the first version of the evaluator. |
 
-The Anthropic API key is read at run time from `API-Key.txt` in the folder **above** the
-repository (or from the `ANTHROPIC_API_KEY` environment variable). It is never printed or
-saved, and `API-Key.txt` is listed in `.gitignore`.
+The Anthropic API key is read at run time by `load_api_key()` in `week-06/assistant.py`,
+from the first of these that has it: **Streamlit secrets** (`ANTHROPIC_API_KEY`, inside the
+web app), the **`ANTHROPIC_API_KEY` environment variable**, then **`API-Key.txt`** in the
+folder above the repository (local use). It is never printed or saved, and `API-Key.txt` and
+`.streamlit/secrets.toml` are listed in `.gitignore`.
 
 ## How to run each step
 
@@ -252,6 +254,7 @@ has three tabs:
 
 Each question on the first tab makes one API call. The app uses `week-06\assistant.py`
 for the call and `capstone\guardrail.py` for the guardrail, and reads the API key the
-same way (from `API-Key.txt` above the repository, or from Streamlit secrets when deployed);
-the key is never shown. It allows 10 questions per browser session by default, and asks for a
-password if `APP_PASSWORD` is set (see *Deploying the web app* above).
+same way (Streamlit secrets, then the environment variable, then `API-Key.txt`); the key is
+never shown. It allows 10 questions per browser session by default. If `APP_PASSWORD` is set in
+Streamlit secrets, the app shows only a password box until the right password is entered;
+without one it stays open and shows a warning (see *Deploying the web app* above).

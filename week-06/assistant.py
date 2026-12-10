@@ -19,9 +19,12 @@ before it is returned. A reply that promises a financial outcome, or gives a for
 "Estimate" and "Assumptions:", is held: needs_human becomes true and the reasons are listed in
 held_because. input_guardrail() flags for the request are recorded in input_flags.
 
-The API key is read at run time from API-Key.txt in the folder above the repository
-(else the ANTHROPIC_API_KEY environment variable). It is kept in memory only: never printed,
-logged, or written to a file.
+The API key is read at run time from the first of these that has it:
+  1. Streamlit secrets, st.secrets["ANTHROPIC_API_KEY"] (only inside the Streamlit app,
+     for example on Streamlit Community Cloud)
+  2. the ANTHROPIC_API_KEY environment variable
+  3. API-Key.txt in the folder above the repository (local use)
+It is kept in memory only: never printed, logged, or written to a file.
 
 The command line prints the JSON reply, then the input tokens, the output tokens, and how
 many seconds the Claude call took. Prompt caching is not used.
@@ -74,16 +77,31 @@ from guardrail import input_guardrail, output_guardrail  # noqa: E402
 REQUIRED_FIELDS = ["priority", "lead_agent", "supporting_agents", "needs_human", "refused", "reply"]
 
 
+def key_from_streamlit_secrets():
+    """st.secrets["ANTHROPIC_API_KEY"] when running inside the Streamlit app, else "".
+    Streamlit is only consulted if the app has already loaded it, so the command line never
+    imports Streamlit. A missing secrets file or a missing entry simply gives ""."""
+    st = sys.modules.get("streamlit")
+    if st is None:
+        return ""
+    try:
+        return str(st.secrets["ANTHROPIC_API_KEY"]).strip()
+    except Exception:   # no secrets.toml, no such entry, or secrets not readable here
+        return ""
+
+
 def load_api_key():
-    """Read the key from API-Key.txt above the repo (else ANTHROPIC_API_KEY).
+    """The API key from, in order: Streamlit secrets (inside the app), the
+    ANTHROPIC_API_KEY environment variable, then API-Key.txt above the repository.
     Never printed or saved; error messages never include it."""
-    key = ""
-    if API_KEY_FILE.exists():
-        key = API_KEY_FILE.read_text(encoding="utf-8").strip()
+    key = key_from_streamlit_secrets()
     if not key:
         key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not key and API_KEY_FILE.exists():
+        key = API_KEY_FILE.read_text(encoding="utf-8").strip()
     if not key:
-        sys.exit(f"No API key found. Put it in {API_KEY_FILE} or set ANTHROPIC_API_KEY.")
+        sys.exit("No API key found. Add ANTHROPIC_API_KEY to Streamlit secrets, set the "
+                 f"ANTHROPIC_API_KEY environment variable, or put it in {API_KEY_FILE}.")
     return key
 
 
@@ -284,7 +302,8 @@ def main():
     try:
         run = run_request(args.request, args.prompt, args.model, funding=args.funding)
     except anthropic.AuthenticationError:
-        sys.exit("The API key was rejected (401). Check API-Key.txt.")
+        sys.exit("The API key was rejected (401). Check the ANTHROPIC_API_KEY environment "
+                 "variable or API-Key.txt.")
     except anthropic.NotFoundError:
         sys.exit(f"Model not found: {args.model}")
     except anthropic.RateLimitError:

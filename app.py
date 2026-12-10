@@ -17,9 +17,12 @@ and is never shown on the page, stored in the session, or included in an error m
 
 Settings for a deployed app (Streamlit Community Cloud: app settings > Secrets; locally:
 .streamlit/secrets.toml, which is in .gitignore and must never be committed):
-  ANTHROPIC_API_KEY          the Claude API key. Locally, API-Key.txt above the repository
-                             is still used first.
-  APP_PASSWORD               if set, the page asks for this password before anything else.
+  ANTHROPIC_API_KEY          the Claude API key. load_api_key() in week-06/assistant.py reads
+                             it from Streamlit secrets first, then the environment variable,
+                             then API-Key.txt above the repository.
+  APP_PASSWORD               the page asks for this password and shows nothing else until it
+                             is entered. Without it the app is open (fine locally; always set
+                             it for a public deployment, where a warning is shown).
   MAX_QUESTIONS_PER_SESSION  questions allowed per browser session (default 10).
 Each can also be an environment variable. A session cap is easy to get round (open a new
 tab), so also set a monthly spend limit for the key in the Anthropic Console.
@@ -103,20 +106,17 @@ def setting(name):
     return str(value).strip() if value not in (None, "") else None
 
 
-def key_from_secrets():
-    """On Streamlit Cloud there is no API-Key.txt: hand the key in Streamlit secrets to
-    load_api_key() through the ANTHROPIC_API_KEY environment variable of this process.
-    The key is never displayed or stored in the session."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        key = setting("ANTHROPIC_API_KEY")
-        if key:
-            os.environ["ANTHROPIC_API_KEY"] = key
-
-
 def password_ok():
-    """If APP_PASSWORD is set, ask for it once per session. True when the page may show."""
+    """Ask for st.secrets["APP_PASSWORD"] (or the APP_PASSWORD environment variable) once
+    per session. True when the page may show. If no password is configured, the app stays
+    open and says so."""
     expected = setting("APP_PASSWORD")
-    if not expected or st.session_state.get("signed_in"):
+    if not expected:
+        st.warning("No APP_PASSWORD is set, so anyone who can open this page can use it. "
+                   "Fine on your own computer; set one in Streamlit secrets before sharing "
+                   "a public link.", icon="🔓")
+        return True
+    if st.session_state.get("signed_in"):
         return True
     with st.form("sign_in"):
         entered = st.text_input("Password", type="password")
@@ -190,10 +190,12 @@ def run_safely(request, prompt_file, model, guardrail_on, funding):
     try:
         return ask_companion(request, prompt_file, model, guardrail_on, funding), None
     except SystemExit:   # load_api_key() exits when there is no key
-        return None, ("No API key found. Put it in API-Key.txt in the folder above the "
-                      "repository, or set ANTHROPIC_API_KEY.")
+        return None, ("No API key found. Add ANTHROPIC_API_KEY to Streamlit secrets, set the "
+                      "ANTHROPIC_API_KEY environment variable, or put it in API-Key.txt in "
+                      "the folder above the repository.")
     except anthropic.AuthenticationError:
-        return None, "The API key was rejected (401). Check API-Key.txt."
+        return None, ("The API key was rejected (401). Check ANTHROPIC_API_KEY in Streamlit "
+                      "secrets, the environment variable, or API-Key.txt.")
     except anthropic.NotFoundError:
         return None, f"Model not found: {model}"
     except anthropic.RateLimitError:
@@ -403,7 +405,6 @@ def main():
     st.caption("Draft-only: every reply is a draft for an entrepreneur or advisor to review.")
     if not password_ok():
         st.stop()
-    key_from_secrets()
     tab1, tab2, tab3 = st.tabs(["Ask the Companion", "Evaluation results", "About Baobab"])
     with tab1:
         ask_tab()
