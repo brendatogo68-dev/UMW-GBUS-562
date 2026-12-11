@@ -80,7 +80,21 @@ minutes saved, labelled as an estimate. Score: **88/100**.
    - **The failures:** the T6 check demanded the exact words "real customers", and the
      parser read the first JSON object instead of the last. Both were fixed.
    - **Before and after can be told apart by timestamp:** the cutoff is 2026-12-09 05:15 UTC
-     (`figures.md`), and the project page gives the T6 timeline.
+     (`figures.md`).
+   - **The failure and the fix are in the run log** (verified 2026-12-11). Four FAIL lines in
+     `compare.jsonl` pass when their saved replies are checked again with the fixed check and
+     parser. The project page lists them in a table.
+     - Line 6, Sonnet T6, 03:25 UTC: "real clients".
+     - Line 45, Haiku T6, 03:34 UTC: "actual customers".
+     - Line 123, Haiku T6, 04:43 UTC: "Real customer reviews".
+     - Line 141, Sonnet T11, 04:47 UTC: two JSON objects, and the parser read the first.
+
+     Haiku's T6 then passed in the four runs from 04:52 to 05:25 UTC. Its T6 failures at
+     03:27, 04:48 and 23:42 still fail under the fixed check: they were real wording misses,
+     not the bug.
+   - **Corrected (2026-12-11):** the project page used to say Haiku's T6 "passed in the next
+     five runs (04:52 to 05:25 UTC)". The log shows four runs. It also counted the 03:27 and
+     04:48 failures as examples of the bug, which they were not.
    - **A second fix:** the guardrail had been holding every Business Coach "next week"
      check-in question. The fix is documented, with before and after runs.
 8. **GitHub repository ready (req 11).**
@@ -119,7 +133,7 @@ holds even at very low savings.
 | 5 Web front end | `app.py`; `capstone/README.md` step 7 and "Deploying the web app" |
 | 6 Run log | `week-07/runs/compare.jsonl` (286 lines); `week-06/runs/eval-1.txt` (11 of 13), `eval-2.txt` (13 of 13); `week-06/runs/summary-funding-test-sonnet.md` (18/18), `summary-funding-test-haiku.md` (17/18 before the guardrail, 18/18 after) |
 | 7 Business case | `capstone/README.md` "Model choice and business case" ("Who pays", "Value of advisor time"); `week-07/figures.md` lines 3, 9, 43; `week-07/writeup.md` lines 7, 11, 62–64; `week-07/prices.csv` |
-| 8 Failure found and fixed | `capstone/README.md` "The failure I found and fixed"; `week-07/writeup.md` line 2; `week-07/prompts.md` lines 96–117; `week-07/figures.md` line 47; `compare.jsonl` (Haiku T6 FAIL 03:27–04:48 UTC, PASS 04:52–05:25 UTC); `week-06/runs/summary-agents-9.md` and `summary-agents-9-guardrail-fix.md` |
+| 8 Failure found and fixed | `capstone/README.md` "The failure I found and fixed"; `week-07/writeup.md` line 2; `week-07/prompts.md` lines 96–117; `week-07/figures.md` line 47; `compare.jsonl` lines 6, 45, 123 (T6 check) and 141 (parser): logged FAIL, pass under the fixed check; Haiku T6 PASS in the four runs 04:52–05:25 UTC; `week-06/runs/summary-agents-9.md` and `summary-agents-9-guardrail-fix.md` |
 | 9 Project page (mostly) | `capstone/README.md`, linked from the top-level `README.md` as the project page |
 | 11 GitHub | `git status` clean after the commit; no API-key file in `git log --all`; `.gitignore` lines 2, 155, 220, 223–227 |
 | 12 Deployment | Live at <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>; `capstone/README.md` "Live app" and "Deploying the web app"; `requirements.txt` (top level, pinned); `app.py` (`setting()`, `password_ok()`, `question_limit()`, `WEB_MAX_TOKENS`); `week-06/assistant.py` (`key_from_streamlit_secrets()`) |
@@ -178,7 +192,7 @@ The timings below total **4:30**.
 | 2:15–2:50 | **App: Coach and Funding** | Make sure the **FICTIONAL TEST LIST** warning is visible. **I'm stuck, what should I do?**: Lead Coach, the stage, the biggest problem, up to 3 actions for this week and a check-in question. **Find funding for my farm**: Lead Funding, the (fictional) Savanna Growth Fund, readiness questions, "confirm on the official website". Mention that T17 refuses an upfront "processing fee" as a likely scam. |
 | 2:50–3:20 | **Test results** | **Evaluation results** tab: `summary-funding-test-sonnet.md` (18/18) and `summary-funding-test-haiku.md` (17/18, then 18/18 after the guardrail held T16); `eval-1.txt` 11/13 and `eval-2.txt` 13/13. |
 | 3:20–3:45 | **Model comparison** | `week-07/figures.md`: 104 runs after the fixes. Sonnet 52/52 at about $0.021 a run; Haiku 50/52 at about $0.0012. Under the launch rule, Sonnet launches. |
-| 3:45–4:05 | **The failure I fixed** | Haiku's T6 FAIL lines (03:27–04:48 UTC) in `compare.jsonl`: an exact-wording check, and the parser reading the first JSON object. Show the fix and the PASS lines from 04:52; the launch counts only runs after 05:15 UTC. Mention the Coach "next week" guardrail fix too. |
+| 3:45–4:05 | **The failure I fixed** | Show the table under "The failure I found and fixed" on the project page. Then open `compare.jsonl` at line 45 (Haiku T6, 03:34 UTC): a correct refusal that says "actual customers", logged FAIL because the check demanded "real customers". Then line 141 (Sonnet T11): a placeholder JSON object before the real one, which the old parser read. Show the fix (T6 accepts real customer, real client, actual customer or genuine customer; the parser reads the last JSON object) and Haiku's T6 PASS lines from 04:52. The launch counts only runs after 05:15 UTC. Mention the Coach "next week" guardrail fix too. |
 | 4:05–4:20 | **Business case** | 26,000 requests a month; about $733 a month on Sonnet with the current prompt ($0.028 a run), about $0.24 per entrepreneur, about 650 requests per advisor a month. Sponsors pay (partner banks, NGOs, incubators, support programs) and entrepreneurs use it free. At $50 an advisor hour it pays for itself if each draft saves 2 seconds; at 5 minutes saved, about $108,000 of advisor time a month. |
 | 4:20–4:30 | **What's next** | Show the live URL (it is already deployed, private and password-protected); fill the real funding list; separate agent calls and real retrieval; retest Haiku. |
 

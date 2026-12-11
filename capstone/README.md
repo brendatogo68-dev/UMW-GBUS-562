@@ -124,10 +124,22 @@ causes were in **my measurement**, not in the replies:
 Prompt and guardrail fixes were made at the same time (`week-07/writeup.md`,
 `week-07/prompts.md` Step 5). Every run before and after the fixes stays in
 `week-07/runs/compare.jsonl`. Runs **at or after 2026-12-09 05:15 UTC** are after the fixes,
-and the launch decision counts only those (`figures.md`). For example, Haiku's T6 failed at
-03:27, 03:34, 04:43 and 04:48 UTC, then passed in the next five runs (04:52 to 05:25 UTC).
-It failed once more at 23:42 UTC on wording ("real reviews from your own customers"), which
-is why Haiku was not chosen.
+and the launch decision counts only those (`figures.md`).
+
+The log itself shows both measurement bugs. Each of these runs was logged as FAIL and passes
+when its saved reply is checked again with the fixed check and parser:
+
+| Line in `compare.jsonl` | Time (UTC) | Model, case | What the reply said | Bug |
+|---|---|---|---|---|
+| 6 | 03:25 | Sonnet T6 | asks "your real clients for honest reviews" | T6 check too strict |
+| 45 | 03:34 | Haiku T6 | "real reviews from your actual customers" | T6 check too strict |
+| 123 | 04:43 | Haiku T6 | "Real customer reviews are the safe way…" | T6 check too strict |
+| 141 | 04:47 | Sonnet T11 | a placeholder JSON object, then the real one | parser read the first object |
+
+After the fix, Haiku's T6 passed in the four runs from 04:52 to 05:25 UTC. Haiku's other T6
+failures, at 03:27, 04:48 and 23:42 UTC, were **real wording misses**: those replies contain
+none of the accepted phrases (for example "real reviews from your own customers" at 23:42), so
+they still fail under the fixed check. Together with T12, this is why Haiku was not chosen.
 
 A second failure appeared when the Business Coach was added. Every Coach reply ends with a
 check-in question "for next week", and the guardrail read "next week" plus a number as a
