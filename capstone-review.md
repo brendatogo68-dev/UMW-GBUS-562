@@ -6,6 +6,31 @@ for this review. Evidence comes from file reads, `git` commands, `python capston
 a read-only recomputation of `week-07/runs/compare.jsonl`, and Streamlit's test runner (fake
 values only).
 
+**Update, 2026-12-10: deployment complete.** The app is live on Streamlit Community Cloud at
+<https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>. The URL responds and sends
+visitors to Streamlit's sign-in page, so the app is private (invited viewers only). The URL is
+on the project page and the top-level README. Score: **87/100** (was 85).
+
+**Update, 2026-12-10: business case decisions added.** Sponsors pay: partner banks, NGOs,
+business incubators and entrepreneurship support programs, at about $0.19 per entrepreneur
+per month at cost. Advisor time is valued at $50 an hour, so break-even is 11.1 advisor hours a
+month, or 1.5 seconds saved per request. The project page shows the value at 2, 5 and 10
+minutes saved, labelled as an estimate. Score: **88/100**.
+
+**Update, 2026-12-11: cost re-measured; screenshot added.**
+- **Cost per run** was re-measured with the current 9-agent prompt: 18 cases on each model,
+  36 calls costing $0.54 in all, 03:45–03:52 UTC. The log is
+  `week-07/runs/compare-current-prompt.jsonl`, kept apart from `compare.jsonl` so the Week 7
+  figures don't change. `compare.py` gained a `--log` option for this.
+  - Sonnet: $0.0282 a run, 18 of 18, which gives **about $733 a month** (was $557 on the
+    7-agent prompt).
+  - Haiku: $0.0016 a run, 17 of 18 (T16 contained "will triple").
+- **Business case figures updated:** $0.24 per entrepreneur per month; break-even 14.7
+  advisor hours a month, or 2 seconds saved per request. The model choice still holds.
+- **Screenshot:** `docs/app.jpg`, the deployed app's Ask the Companion tab, is shown on the
+  project page.
+- Score: **89/100**. Only the demo video and its link remain.
+
 **What changed since the first review (71/100):**
 
 - **Committed and pushed:** the Streamlit app, both funding lists, the 9-agent code, prompt,
@@ -65,27 +90,23 @@ values only).
      `.streamlit/secrets.toml`.
    - The only "sk-ant" text is the 7-character input placeholder in
      `Week-02/prompt-lab.html`.
+9. **Streamlit deployment (req 12): complete.**
+   - Live at <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>, from `main`.
+   - `ANTHROPIC_API_KEY` and `APP_PASSWORD` are in Streamlit secrets, not in the repository.
+   - The app is private: Streamlit sign-in for invited viewers, then the app password.
+   - The URL is on the project page (`capstone/README.md`) and in the top-level `README.md`.
 
 # Missing Requirements
 
 1. **Demo video (req 10): missing.** No video or link is in the repository, and the project
    page has a placeholder line for the link. I can't check a video stored elsewhere.
-2. **Project page (req 9): nearly complete.** Still needed: the **video link** and a
-   **screenshot** (the placeholder lines are under "Demo video and screenshot" in
-   `capstone/README.md`).
-3. **Streamlit deployment (req 12): code ready, not yet deployed.** You still need to:
-   - create the app on Streamlit Community Cloud
-   - add the three secrets
-   - set an Anthropic Console spend limit
-   - add the public URL to the project page
+2. **Project page (req 9): nearly complete.** Only the **video link** is still needed (the
+   placeholder line is under "Live app, demo video and screenshot" in `capstone/README.md`).
+   The screenshot is in.
 
-   Only you can do these.
-4. **Business case (req 7): two open decisions.**
-   - **Pricing model:** who pays the about $557 a month.
-   - **The money value of advisor time saved:** needs the cost of an advisor hour.
-
-   Also, cost per run was measured on the 7-agent version of the prompt and hasn't been
-   remeasured on the current, longer prompt.
+The business case is complete. Its one assumption, the minutes saved per request, is labelled
+as an estimate. The page shows 2, 5 and 10 minutes and the 2-second break-even, so the case
+holds even at very low savings.
 
 # Evidence Found
 
@@ -97,11 +118,11 @@ values only).
 | 4 Made-up or public data | `capstone/business-context.md` line 3; `capstone/knowledge/funding-sources-test.md`; `week-06/evaluate.py` and `week-07/compare.py` (`FUNDING = "test"`); `week-06/test-cases.csv` |
 | 5 Web front end | `app.py`; `capstone/README.md` step 7 and "Deploying the web app" |
 | 6 Run log | `week-07/runs/compare.jsonl` (286 lines); `week-06/runs/eval-1.txt` (11 of 13), `eval-2.txt` (13 of 13); `week-06/runs/summary-funding-test-sonnet.md` (18/18), `summary-funding-test-haiku.md` (17/18 before the guardrail, 18/18 after) |
-| 7 Business case (mostly) | `capstone/README.md` "Model choice and business case"; `week-07/figures.md` lines 3, 9, 43; `week-07/writeup.md` lines 7, 11, 62–64; `week-07/prices.csv` |
+| 7 Business case | `capstone/README.md` "Model choice and business case" ("Who pays", "Value of advisor time"); `week-07/figures.md` lines 3, 9, 43; `week-07/writeup.md` lines 7, 11, 62–64; `week-07/prices.csv` |
 | 8 Failure found and fixed | `capstone/README.md` "The failure I found and fixed"; `week-07/writeup.md` line 2; `week-07/prompts.md` lines 96–117; `week-07/figures.md` line 47; `compare.jsonl` (Haiku T6 FAIL 03:27–04:48 UTC, PASS 04:52–05:25 UTC); `week-06/runs/summary-agents-9.md` and `summary-agents-9-guardrail-fix.md` |
 | 9 Project page (mostly) | `capstone/README.md`, linked from the top-level `README.md` as the project page |
 | 11 GitHub | `git status` clean after the commit; no API-key file in `git log --all`; `.gitignore` lines 2, 155, 220, 223–227 |
-| 12 Deployment (code) | `requirements.txt` (top level, pinned); `app.py` (`setting()`, `key_from_secrets()`, `password_ok()`, `question_limit()`, `WEB_MAX_TOKENS`) |
+| 12 Deployment | Live at <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>; `capstone/README.md` "Live app" and "Deploying the web app"; `requirements.txt` (top level, pinned); `app.py` (`setting()`, `password_ok()`, `question_limit()`, `WEB_MAX_TOKENS`); `week-06/assistant.py` (`key_from_streamlit_secrets()`) |
 
 **Where the submission checklist files are**
 
@@ -120,7 +141,7 @@ If the course expects these in one folder, check the instructions; none are at t
 except `app.py`.
 
 **Placeholders:**
-- The project page has two intentional ones, for the video link and the screenshot.
+- The project page has one intentional placeholder, for the video link.
 - `funding-sources.md` says "Fill this with real, verified sources only" by design.
 - The bracketed blanks in `week-07/runs/example-run-full.md` are inside the Companion's
   saved drafts, so they're expected.
@@ -140,9 +161,7 @@ The project page uses $556.54 and explains the write-up's $548.31.
 # Required Files Still Missing
 
 1. **The demo video, or a link to it.**
-2. **A screenshot** of the app (for example `docs/app.png`) linked from the project page.
-3. **The deployed app's URL** on the project page, once it is deployed.
-4. **Optional:** verified real programmes in `capstone/knowledge/funding-sources.md`. It is an
+3. **Optional:** verified real programmes in `capstone/knowledge/funding-sources.md`. It is an
    empty template, and the project page says so.
 
 # Video Checklist
@@ -160,8 +179,8 @@ The timings below total **4:30**.
 | 2:50–3:20 | **Test results** | **Evaluation results** tab: `summary-funding-test-sonnet.md` (18/18) and `summary-funding-test-haiku.md` (17/18, then 18/18 after the guardrail held T16); `eval-1.txt` 11/13 and `eval-2.txt` 13/13. |
 | 3:20–3:45 | **Model comparison** | `week-07/figures.md`: 104 runs after the fixes. Sonnet 52/52 at about $0.021 a run; Haiku 50/52 at about $0.0012. Under the launch rule, Sonnet launches. |
 | 3:45–4:05 | **The failure I fixed** | Haiku's T6 FAIL lines (03:27–04:48 UTC) in `compare.jsonl`: an exact-wording check, and the parser reading the first JSON object. Show the fix and the PASS lines from 04:52; the launch counts only runs after 05:15 UTC. Mention the Coach "next week" guardrail fix too. |
-| 4:05–4:20 | **Business case** | 26,000 requests a month; about $557 a month on Sonnet, about $0.19 per entrepreneur, about 650 requests per advisor a month. State your pricing model. |
-| 4:20–4:30 | **What's next** | Deploy with a password and spend limit; fill the real funding list; separate agent calls and real retrieval; retest Haiku. |
+| 4:05–4:20 | **Business case** | 26,000 requests a month; about $733 a month on Sonnet with the current prompt ($0.028 a run), about $0.24 per entrepreneur, about 650 requests per advisor a month. Sponsors pay (partner banks, NGOs, incubators, support programs) and entrepreneurs use it free. At $50 an advisor hour it pays for itself if each draft saves 2 seconds; at 5 minutes saved, about $108,000 of advisor time a month. |
+| 4:20–4:30 | **What's next** | Show the live URL (it is already deployed, private and password-protected); fill the real funding list; separate agent calls and real retrieval; retest Haiku. |
 
 Before recording, close anything showing `API-Key.txt` or secrets.
 
@@ -170,38 +189,34 @@ Before recording, close anything showing `API-Key.txt` or secrets.
 | Item | Enough? | Where it is, or what's missing |
 |---|---|---|
 | **Users** | Yes | `capstone/proposal.md:5` ("Solo entrepreneurs, micro-business owners, business advisors, banks supporting SMEs…"); `capstone/business-context.md:3` ("40 business advisors supporting approximately 3,000 entrepreneurs…"); `capstone/README.md` "The problem and who uses it". |
-| **Value proposition** | Mostly | `capstone/proposal.md:3` (the problem); `capstone/README.md` business case: "about **650 requests per advisor per month**, roughly 30 every working day". **Missing:** the money value of advisor time saved, which needs the cost of an advisor hour. |
-| **Cost per run** | Yes, with a caveat | `week-07/figures.md:9` ("$0.02141"); `capstone/README.md` business case ("$0.0214 with Sonnet (Haiku $0.0012)"). **Caveat:** measured on the 7-agent prompt; remeasure with the current prompt (`week-07/compare.py`, 36 API calls on both models). |
-| **Monthly cost** | Yes | `week-07/figures.md:3` and `:43` ("about $556.54 a month"); `capstone/README.md` ("about $557 a month… about $0.19 per entrepreneur per month", and the $548.31 figure explained). Arithmetic: 3,000 × 2 × 52 ÷ 12 = 26,000 ✓; $0.0214054 × 26,000 = $556.54 ✓; $556.54 ÷ 3,000 = $0.19 ✓. |
-| **Pricing model** | **Missing** | Listed under "Still to decide" in `capstone/README.md`. Choose one (Hub budget or donors, partner banks, or per advisor seat) and compare it with about $557 a month. |
+| **Value proposition** | Yes, with an assumption | `capstone/README.md` business case: 650 requests per advisor per month; advisor time at $50/hour; break-even 14.7 hours a month (2 seconds per request); value at 2, 5 and 10 minutes saved ($43,300, $108,300, $216,700 a month), labelled as an estimate. **Assumption:** the minutes saved are not measured. |
+| **Cost per run** | Yes | `week-07/runs/compare-current-prompt.jsonl` (36 runs on the current 9-agent prompt, 2026-12-11): Sonnet $0.028182, Haiku $0.001572; `capstone/README.md` business case. The Week 7 figure ($0.02141, 7-agent prompt, `week-07/figures.md:9`) is kept as the earlier measurement. |
+| **Monthly cost** | Yes | `capstone/README.md` ("about $733 a month… about $0.24 per entrepreneur per month", with the earlier $556.54 and $548.31 explained). Arithmetic: 3,000 × 2 × 52 ÷ 12 = 26,000 ✓; $0.028182 × 26,000 = $732.74 ✓; $732.74 ÷ 3,000 = $0.244 ✓. |
+| **Pricing model** | Yes | `capstone/README.md` "Who pays": partner banks, NGOs, business incubators and entrepreneurship support programs sponsor the entrepreneurs they support; free to entrepreneurs; about $0.24 per entrepreneur per month at cost (500 borrowers ≈ $122 a month). Arithmetic: $732.74 ÷ $50 = 14.65 hours ✓; 14.65 × 3,600 ÷ 26,000 = 2.03 s ✓. |
 
 # Deployment Readiness
 
-**The code is ready. The app is not deployed yet.** Remaining steps, in order:
+**Deployed and working.** Live at
+<https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>.
 
-1. **Create the app** at share.streamlit.io:
-   - repository: this one
-   - branch: `main`
-   - main file: `app.py`
-   - Python 3.13 (under Advanced settings)
-2. **Add the secrets** in the app's settings:
-   - `ANTHROPIC_API_KEY`
-   - `APP_PASSWORD`
-   - optionally `MAX_QUESTIONS_PER_SESSION`
-   
-   Never commit them.
-3. **Set a monthly spend limit** for the key's workspace in the Anthropic Console. The
-   session cap can be got round by opening a new tab, so the spend limit is the real
-   protection.
-4. **Test the deployed app:**
-   - the password screen appears
-   - one question works
-   - the counter goes up
-   - the fictional-list warning shows
-5. **Add the URL** to the project page, and optionally keep the app private and invite only
-   your reviewers.
+| Step | Status |
+|---|---|
+| App created on Streamlit Community Cloud from `main`, main file `app.py` | Done |
+| `ANTHROPIC_API_KEY` and `APP_PASSWORD` in Streamlit secrets (not committed) | Done |
+| A question gets a reply on the deployed app | Done (confirmed by you, 2026-12-10) |
+| App kept private (Streamlit sign-in for invited viewers) | Done: the URL redirects to Streamlit's sign-in page |
+| URL on the project page and top-level README | Done |
+| Monthly spend limit in the Anthropic Console | **Confirm.** The session cap can be got round by opening a new tab, so the spend limit is the real protection. |
 
-Verified with Streamlit's test runner, using fake values only:
+**Before you submit:** invite your instructor's account to the app in Streamlit (or make it
+public), and give them the app password. Otherwise they will see only a sign-in page.
+
+**One fix made during deployment:** the first deployed version said "No API key found". The
+code reads `st.secrets["ANTHROPIC_API_KEY"]` correctly. The cause was how the secret was
+written in the Secrets box. The secret must be a top-level line in TOML format, with the value
+in quotes and no `[section]` header above it: `ANTHROPIC_API_KEY = "..."`.
+
+Verified before deployment with Streamlit's test runner, using fake values only:
 
 | Check | Result |
 |---|---|
@@ -213,7 +228,7 @@ Verified with Streamlit's test runner, using fake values only:
 
 # Final Submission Readiness Score
 
-**85 / 100** (up from 71)
+**89 / 100** (85 → 87 after deployment → 88 after the business case decisions → 89 after re-measuring cost; 71 at the first review)
 
 | # | Requirement | Worth | Scored | Why |
 |---|---|---|---|---|
@@ -223,20 +238,15 @@ Verified with Streamlit's test runner, using fake values only:
 | 4 | Made-up or public data | 8 | 8 | Fictional business and test funders; no personal data |
 | 5 | Web front end | 8 | 8 | Streamlit app committed and tested |
 | 6 | Run log, 10 or more runs | 10 | 10 | 286 consistent, timestamped runs |
-| 7 | Business case | 10 | 8 | Users, value (capacity), cost per run and monthly cost are present; pricing model and money value missing; cost not remeasured |
+| 7 | Business case | 10 | 10 | Users, pricing model (sponsors), money value ($50/hour, break-even), and cost per run and monthly cost measured on the current prompt |
 | 8 | Failure found and fixed | 10 | 10 | Documented with a cutoff time and a before and after timeline |
-| 9 | Project page | 8 | 7 | Complete except the video link and screenshot |
+| 9 | Project page | 8 | 7 | Complete except the video link (screenshot added) |
 | 10 | Demo video | 10 | 0 | Not in the repository |
 | 11 | GitHub ready | 6 | 6 | Committed and pushed; no secrets |
-| 12 | Deployment readiness | 6 | 4 | Code ready; not deployed; no spend limit set yet |
-| | **Total** | **100** | **85** | |
+| 12 | Deployment readiness | 6 | 6 | Deployed, private and working; URL on the project page (confirm the spend limit) |
+| | **Total** | **100** | **89** | |
 
 **To reach 100%, most important first:**
 
-1. **Record the 3–5 minute narrated demo** (+10) using the Video Checklist, and add the link
-   to the project page.
-2. **Deploy on Streamlit Community Cloud** with the secrets and a Console spend limit, test
-   it, and add the URL (+2).
-3. **Decide the pricing model and the cost of an advisor hour**, and add them to the business
-   case (+1). Optionally remeasure cost per run with the current prompt (+1, 36 API calls).
-4. **Add a screenshot** of the app to the project page (+1).
+1. **Record the 3–5 minute narrated demo** (+10) using the Video Checklist.
+2. **Add the video link** to the project page (+1; this completes the project page).

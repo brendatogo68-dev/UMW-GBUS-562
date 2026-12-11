@@ -27,7 +27,10 @@ Usage (from the top of the repository):
     .venv\\Scripts\\python.exe week-07\\compare.py --models claude-sonnet-5-5 claude-haiku-5-5
     .venv\\Scripts\\python.exe week-07\\compare.py --models claude-haiku-5-5 --volume 30000
     .venv\\Scripts\\python.exe week-07\\compare.py --prompt assistant-prompt-v2.txt
+    .venv\\Scripts\\python.exe week-07\\compare.py --prompt assistant-prompt-v2.txt --log compare-current-prompt.jsonl
 --prompt picks the prompt file in the capstone folder (default assistant-prompt.txt).
+--log picks the log file name in week-07/runs (default compare.jsonl, the Week 7 log that
+figures.py reads; use another name to keep later runs out of the Week 7 figures).
 """
 
 import argparse
@@ -162,7 +165,11 @@ def main():
                         help=f"requests a month, for the monthly cost (default {DEFAULT_VOLUME:,})")
     parser.add_argument("--prompt", default=DEFAULT_PROMPT.name,
                         help="prompt file in the capstone folder (default assistant-prompt.txt)")
+    parser.add_argument("--log", default=LOG_FILE.name,
+                        help=f"log file name in week-07/runs (default {LOG_FILE.name}, which "
+                             "figures.py reads)")
     args = parser.parse_args()
+    log_file = RUNS_DIR / Path(args.log).name
 
     missing = [m for m in args.models if m not in prices]
     if missing:
@@ -179,7 +186,7 @@ def main():
         passed, costs, times = 0, [], []
         for case in cases:
             record, reason = run_case(client, model, case, args.prompt)
-            with LOG_FILE.open("a", encoding="utf-8") as f:   # append only
+            with log_file.open("a", encoding="utf-8") as f:   # append only
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
             if record["result"] == "PASS":
                 passed += 1
@@ -203,7 +210,7 @@ def main():
         print("  ".join(str(v).ljust(w) if i == 0 else str(v).rjust(w)
                         for i, (v, w) in enumerate(zip(row, widths))))
     print("\nAverages count only requests where Claude replied (failed calls have no tokens).")
-    print(f"Log: {LOG_FILE}")
+    print(f"Log: {log_file}")
 
 
 if __name__ == "__main__":

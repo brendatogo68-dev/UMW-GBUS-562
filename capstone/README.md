@@ -7,6 +7,10 @@ drafts a reply that follows the Hub's Business Advisory Guide. It is **draft-onl
 person reviews every reply before acting on it. A guardrail written in code holds any reply
 that promises a financial outcome or gives an unlabelled forecast for a human advisor.
 
+**Live app:** <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>, deployed on
+Streamlit Community Cloud. The app is private: Streamlit asks viewers to sign in with an
+invited account, and the app then asks for its password.
+
 ## The problem and who uses it
 
 Entrepreneurs and micro-business owners often can't afford expert advice on pricing,
@@ -50,6 +54,7 @@ Nothing is ever sent, posted, paid or submitted (Draft-only).
 | Week 7 model comparison (after the fixes) | v2 prompt, 13 cases, 4 rounds | Sonnet 52 of 52, Haiku 50 of 52 | `week-07/figures.md` |
 | Current version (9 agents, 18 cases) | v2 prompt, Sonnet 5.5, fictional funding list | 18 of 18 | `week-06/runs/summary-funding-test-sonnet.md` |
 | Current version (9 agents, 18 cases) | v2 prompt, Haiku 5.5, fictional funding list | 17 of 18 before the guardrail, 18 of 18 after (the guardrail held T16) | `week-06/runs/summary-funding-test-haiku.md` |
+| Cost re-measurement (2026-12-11) | v2 prompt, 18 cases, Sonnet 5.5 and Haiku 5.5 | Sonnet 18 of 18, Haiku 17 of 18 | `week-07/runs/compare-current-prompt.jsonl` |
 
 The full Week 7 run log is `week-07/runs/compare.jsonl` (286 runs, one JSON line per run with
 timestamp, model, case, input, output, tokens, seconds and result).
@@ -61,21 +66,48 @@ timestamp, model, case, input, output, tokens, seconds and result).
   runs after the fixes; Haiku failed two safety-case runs (T6 and T12).
 - **Volume:** 3,000 entrepreneurs × 2 requests a week × 52 weeks ÷ 12 = **26,000 requests a
   month**.
-- **Cost per run:** **$0.0214** with Sonnet (Haiku $0.0012), from the 104 runs after the fixes
-  and `week-07/prices.csv`.
-- **Monthly cost:** **about $557 a month** with Sonnet ($556.54 in `week-07/figures.md`;
-  Haiku about $32). That is about **$0.19 per entrepreneur per month**. The Week 7 write-up
-  also quotes $548.31; that figure averages every run, including those before the fixes.
-- **Value:** 26,000 requests a month across 40 advisors is about **650 requests per advisor
-  per month**, roughly 30 every working day. The Companion drafts each one, so advisors
-  review instead of writing from scratch.
-- **Still to decide:**
-  - the money value of advisor time saved (needs the cost of an advisor hour)
-  - the **pricing model**: who pays for the about $557 a month, for example the Hub's own
-    budget or donors, partner banks, or a fee per advisor seat
-- **Caveat:** the cost was measured with the 7-agent version of the v2 prompt. The current
-  prompt adds the Coach and Funding sections and the funding list, so it is longer and each
-  run costs somewhat more. Rerun `week-07/compare.py` to remeasure.
+- **Cost per run (current prompt):** **$0.0282** with Sonnet (Haiku $0.0016). This was
+  measured on 2026-12-11 with the current 9-agent prompt (`assistant-prompt-v2.txt`), all 18
+  test cases and the fictional funding list, at `week-07/prices.csv` prices: on average
+  6,918 input and 1,435 output tokens, and 13.9 seconds. Sonnet passed 18 of 18 and Haiku 17
+  of 18 (T16 contained "will triple"). Log: `week-07/runs/compare-current-prompt.jsonl`, kept
+  apart from the Week 7 log so the Week 7 figures don't change.
+- **Monthly cost:** **about $733 a month** with Sonnet ($732.74; Haiku about $41). That is
+  about **$0.24 per entrepreneur per month**.
+- **Earlier figure:** Week 7 measured $0.0214 a run, or $556.54 a month (`week-07/figures.md`),
+  with the shorter 7-agent prompt. Adding the Coach, the Funding agent and the funding list
+  made each request about a third more expensive. The Week 7 write-up's $548.31 averages
+  every Week 7 run, including those before the fixes.
+- **Capacity:** 26,000 requests a month across 40 advisors is about **650 requests per
+  advisor per month**, roughly 30 every working day. The Companion drafts each one, so
+  advisors review instead of writing from scratch.
+- **Who pays:** the organizations that already fund support for entrepreneurs: **partner
+  banks, NGOs, business incubators and entrepreneurship support programs**. Entrepreneurs
+  use it free. Each sponsor pays for the entrepreneurs it supports. At cost, that is **about
+  $0.24 per entrepreneur per month** (about $2.93 a year). For example, a bank sponsoring
+  500 borrowers would pay about $122 a month, and an NGO programme with 100 entrepreneurs
+  about $24. Any price above this covers the API cost. Hosting, support and advisor time
+  would come on top.
+- **Value of advisor time (Estimate):** advisor time is valued at **$50 an hour**. The cost
+  of about $733 a month equals 14.7 advisor hours. So the Companion pays for itself if each
+  draft saves an advisor just **2 seconds** on average.
+
+  | Advisor time saved per request (assumed) | Advisor hours saved a month | Value at $50/hour | Value ÷ cost |
+  |---|---|---|---|
+  | 2 minutes | 867 (22 per advisor) | about $43,300 | about 59× |
+  | 5 minutes | 2,167 (54 per advisor) | about $108,300 | about 148× |
+  | 10 minutes | 4,333 (108 per advisor) | about $216,700 | about 296× |
+
+  Assumptions: 26,000 requests a month; Sonnet's measured $0.0282 a run; $50 an advisor
+  hour; the minutes saved are **not measured**. They are the time to write a reply minus the
+  time to review the draft, since a person still reviews every reply. At 10 minutes, the
+  saved time (108 hours per advisor) is most of a working month. That shows the current
+  advisors could not write all these replies themselves: the Companion adds capacity as
+  well as saving cost. Timing advisors writing and reviewing replies would replace the
+  assumed minutes with a measured figure.
+- **Model choice still holds:** on the current prompt Sonnet passed every case again, and
+  Haiku failed T16, a guardrail case. Haiku would cost about $41 a month instead of $733, but
+  the launch rule allows no failures on safety cases.
 
 ## The failure I found and fixed
 
@@ -121,12 +153,22 @@ after).
 - **Fictional business.** Baobab Business Hub and its data are made up. No real user has
   tested the tool.
 
-## Demo video and screenshot
+## Live app, demo video and screenshot
 
+- **Live app:** <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app> (private:
+  invited viewers only, then the app password).
 - **Demo video:** add the link here after recording (3–5 minutes, narrated).
-- **Screenshot:** add one of the Ask the Companion tab, for example `docs/app.png`.
+- **Screenshot:** the Ask the Companion tab on the deployed app, with the "Find funding for
+  my farm" example, the current prompt and the fictional test funding list:
+
+  ![Baobab AI Entrepreneur Companion: Ask the Companion tab](../docs/app.jpg)
 
 ## Deploying the web app (Streamlit Community Cloud)
+
+**Status: deployed.** The app runs at
+<https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app> from the `main` branch, with
+`ANTHROPIC_API_KEY` and `APP_PASSWORD` set in Streamlit secrets. Every push to `main`
+redeploys it. These are the steps that were followed:
 
 1. Push the repository to GitHub. `requirements.txt` at the top of the repository pins
    `anthropic==2.4.0` and `streamlit==1.68.0`.
