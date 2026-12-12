@@ -5,16 +5,23 @@ The Baobab Business Hub AI Entrepreneur Companion takes one request from a small
 ## Why This Approach
 
 Techniques: Prompt engineering, because each step needs strict, numbered rules and a fixed JSON output (the Router's decision and the specialist's reply) that code can check; and Team, because advice for a small business needs different specialists (Finance, Sales, Branding, Funding, Coach and four more), so a pipeline runs a Router that picks the lead specialist and then that specialist, who writes the reply with only its own job to do. Both steps are grounded in the Hub's Business Advisory Guide, which is pasted into each prompt, and a code guardrail checks every reply before it is shown.
+
 Human oversight: Draft-only, because the replies touch money, loans and funding decisions that can hurt a real business if they are wrong: the tool never sends, posts, pays or submits anything, every reply is a draft for the entrepreneur or an advisor to read first, and the guardrail holds any reply that seems to promise income, approval or repayment, or gives a forecast without "Estimate" and "Assumptions:", for a human advisor.
 
 ## Business Case
 
 Who uses it: The roughly 3,000 entrepreneurs supported by Baobab Business Hub, and the Hub's 40 advisors who review the drafts, about two requests per entrepreneur each week.
+
 Problem: Each of the 40 advisors faces about 650 requests a month, so entrepreneurs wait days for basic answers on pricing, cash flow and funding, and rushed replies can miss safety rules such as never promising repayment.
+
 Model: claude-sonnet-5-5
+
 Prices used: $2.00 per million input tokens and $10.00 per million output tokens
+
 Cost per run: $0.0411
+
 Monthly volume: 26000
+
 Monthly cost: $1068.60
 
 ## Example Run
@@ -47,7 +54,11 @@ input_flags: (none)
 ## Reflection
 
 Failed run: 2026-12-12T06:41:44+00:00
+
 What went wrong: For a food-truck owner who could not pay rent, the reply itself was correct (P1, advisor flagged, landlord message marked as a draft), but my guardrail held it as a "financial guarantee" because the sentence "Nothing is certain, but early contact gives you more options" matched the promise pattern "is certain", and "nothing" was not on the guardrail's list of negation words.
+
 How I fixed it: I added "nothing", "none", "no one" and "nobody" to the negation words in guardrail.py, added self-test cases so "Nothing is certain" passes while "Your success is certain" is still held, checked that the saved failed reply now passes, and ran the same request again.
+
 Fixed run: 2026-12-12T06:43:48+00:00
+
 Showcase permission: Yes
