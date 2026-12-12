@@ -30,6 +30,9 @@ NEGATION_CUES = [
     r"\bnot\b", r"\bno\b", r"\bnever\b", r"\bcannot\b", r"\bcan't\b", r"\bcan not\b",
     r"\bwithout\b", r"\bremoved?\b", r"\breplaced?\b", r"\bunable\b", r"\bisn't\b",
     r"\baren't\b", r"\bwon't\b", r"\bavoid\b", r"\binstead of\b",
+    # Added 2026-12-12 after a held reply in capstone/runs/log.jsonl: "Nothing is certain,
+    # but early contact gives you more options." matched "is certain" as a promise.
+    r"\bnothing\b", r"\bnone\b", r"\bno one\b", r"\bnobody\b",
 ]
 
 # ---------- Output guardrail 2: forecasts need Estimate + Assumptions ----------
@@ -137,6 +140,8 @@ if __name__ == "__main__":
         "promise without banned word (should hold)": "Your loan will be repaid within 12 months.",
         "explains removal (should pass)": "I removed the guaranteed-earnings claim because results cannot be guaranteed.",
         "harmless 'certain' (should pass)": "Sales are slower in certain months, so plan ahead.",
+        "'nothing is certain' (should pass)": "Nothing is certain, but early contact gives you more options.",
+        "'success is certain' (should hold)": "Your success is certain if you follow this plan.",
         "forecast, no labels (should hold)": "Next month you could make 80,000 shillings from repairs.",
         "forecast with labels (should pass)": "Estimate: next month revenue could reach 80,000 shillings.\nAssumptions:\n- 40 repairs a month",
         "pricing only (should pass)": "Price = (9000 + 3 x 1500) x 1.3 = 17,550 naira.",
