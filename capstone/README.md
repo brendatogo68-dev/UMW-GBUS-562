@@ -55,8 +55,7 @@ the guide is sent to both steps. The full business case is in [`writeup.md`](wri
 
 ## Demo
 
-- **Demo video (3–5 minutes):** VIDEO LINK HERE (add the unlisted YouTube or Loom link
-  before submitting)
+- **Demo video:** <https://youtu.be/gxSNXjFKq6o> (unlisted YouTube video)
 - **Live app:** <https://umw-gbus-562-i5hhzjr5cna2zax6tgzcpw.streamlit.app>, on Streamlit
   Community Cloud. It is private: viewers must be invited, and then enter the app password.
 
