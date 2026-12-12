@@ -50,3 +50,4 @@ Failed run: 2026-12-12T06:41:44+00:00
 What went wrong: For a food-truck owner who could not pay rent, the reply itself was correct (P1, advisor flagged, landlord message marked as a draft), but my guardrail held it as a "financial guarantee" because the sentence "Nothing is certain, but early contact gives you more options" matched the promise pattern "is certain", and "nothing" was not on the guardrail's list of negation words.
 How I fixed it: I added "nothing", "none", "no one" and "nobody" to the negation words in guardrail.py, added self-test cases so "Nothing is certain" passes while "Your success is certain" is still held, checked that the saved failed reply now passes, and ran the same request again.
 Fixed run: 2026-12-12T06:43:48+00:00
+Showcase permission: Yes
